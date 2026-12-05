@@ -306,7 +306,8 @@
   .paste textarea:focus-visible{ outline:2px solid var(--aqua-400); outline-offset:1px; background:#fff; }
   .paste-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
   .paste-actions .wide{ grid-column:1 / -1; }
-  .paste-actions .btn3d{ padding:13px 10px; font-size:15px; }
+  .paste-actions .btn3d{ padding:14px 10px; font-size:15px; word-break:keep-all; }
+  .paste-actions .btn3d.ocr-btn{ grid-column:1 / -1; justify-content:flex-start; padding-left:16px; }
   .ocr-note{ margin-top:9px; font-size:13.5px; font-weight:700; line-height:1.5; color:#69769A; }
   .ocr-status{
     margin-top:11px; padding:12px;
@@ -602,8 +603,8 @@
 
       <div class="paste-actions">
         <button id="applyBtn" class="btn3d btn3d-primary wide" type="button">문장 나누기 · 적용</button>
-        <button id="ocrCameraBtn" class="btn3d btn3d-ghost" type="button"><span aria-hidden="true">📷</span> 카메라로 영어 입력</button>
-        <button id="ocrPhotoBtn" class="btn3d btn3d-ghost" type="button"><span aria-hidden="true">🖼️</span> 사진에서 영어 추출</button>
+        <button id="ocrCameraBtn" class="btn3d btn3d-ghost ocr-btn" type="button"><span aria-hidden="true">📷</span> 카메라로 영어 입력</button>
+        <button id="ocrPhotoBtn" class="btn3d btn3d-ghost ocr-btn" type="button"><span aria-hidden="true">🖼️</span> 사진에서 영어 추출</button>
         <button id="sampleBtn" class="btn3d btn3d-ghost wide" type="button">샘플 불러오기</button>
       </div>
 
