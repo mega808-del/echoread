@@ -1,8 +1,9 @@
 /* EchoRead 서비스 워커: 오프라인 실행 + 홈 화면 설치 지원 */
-var CACHE = 'echoread-v1';
+var CACHE = 'echoread-v2';
 var ASSETS = [
   './',
   './index.html',
+  './lib/text.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -53,6 +54,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
+  // 같은 사이트 자원만 캐시한다 (OCR 엔진 CDN 등은 그대로 통과)
   if (new URL(req.url).origin !== self.location.origin) return;
 
   event.respondWith(
