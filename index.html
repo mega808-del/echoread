@@ -873,7 +873,7 @@
       rate: 1, voiceName: '', pitch: 1,
       pron: true, mean: true,
       gap: 1, repeat: 3,
-      docTitle: DEFAULT_TITLE, lastIndex: 0
+      docTitle: DEFAULT_TITLE, lastIndex: -1
     };
   };
 
@@ -904,7 +904,7 @@
     if ([0.2, 1, 2, 3].indexOf(obj.gap) >= 0) state.gap = obj.gap;
     if ([1, 2, 3, 4, 5].indexOf(obj.repeat) >= 0 || obj.repeat === 'inf') state.repeat = obj.repeat;
     if (typeof obj.docTitle === 'string' && obj.docTitle.trim()) state.docTitle = obj.docTitle.slice(0, 60);
-    if (typeof obj.lastIndex === 'number' && obj.lastIndex >= 0) state.lastIndex = Math.floor(obj.lastIndex);
+    if (typeof obj.lastIndex === 'number' && obj.lastIndex >= -1) state.lastIndex = Math.floor(obj.lastIndex);
     if (Object.keys(d).length === 0) return;
   }
 
@@ -1346,7 +1346,7 @@
     }
     stopPlayback();
     sentences = parts;
-    if (state.lastIndex > sentences.length - 1) state.lastIndex = 0;
+    if (state.lastIndex > sentences.length - 1) state.lastIndex = -1;
     renderCards();
     hideNotice();
     if (pastePanel && window.innerWidth < 720) pastePanel.open = false;
@@ -1417,7 +1417,7 @@
     for (var j = 0; j < tags.length; j++) tags[j].remove();
     if (!sentences.length) return;
     var idx = state.lastIndex;
-    if (idx < 0 || idx > sentences.length - 1) return;
+    if (idx < 0 || idx > sentences.length - 1) return;   // 아직 들어본 문장이 없으면 표시하지 않음
     var card = cardFor(idx);
     if (!card) return;
     card.classList.add('is-last');
@@ -1436,7 +1436,7 @@
 
   function paintTransport(extra) {
     if (!playerEl) return;
-    var idx = player.activeIndex >= 0 ? player.activeIndex : state.lastIndex;
+    var idx = player.activeIndex >= 0 ? player.activeIndex : Math.max(state.lastIndex, 0);
     playerPos.textContent = (idx + 1) + ' / ' + (sentences.length || 0);
     var label = extra || (player.mode === 'all' ? '연속 듣기' : '재생 중');
     if (player.paused) label = '일시정지';
@@ -1717,7 +1717,7 @@
       stopPlayback();
       return;
     }
-    beginPlay('all', { index: state.lastIndex < sentences.length ? state.lastIndex : 0 });
+    beginPlay('all', { index: (state.lastIndex >= 0 && state.lastIndex < sentences.length) ? state.lastIndex : 0 });
   }
 
   function listenOnce(index) {
