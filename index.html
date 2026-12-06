@@ -642,7 +642,7 @@
   </div>
 
   <p class="footnote">
-    발음 가이드는 내장 사전(샘플·기초 어휘)과 영문 철자 규칙으로 만들어집니다. 사전에 없는 단어는 규칙 기반 근사 표기라 실제 발음과 다를 수 있습니다.
+    발음 가이드는 생활 회화 어휘를 담은 내장 발음 사전으로 만들어집니다.
     <b>‿</b>는 앞뒤를 이어서, <b>/</b>는 잠깐 쉬어 읽는 곳입니다.
     한글 뜻은 카드의 <b>자동 번역</b>으로 불러오며, 번역한 문장은 이 기기에 저장되어 다음 실행에도 그대로 표시됩니다.
     자동 번역은 구글 번역을 사용하므로 문장 내용이 구글 번역 서비스로 전송됩니다. 어색한 번역은 <b>수정</b>으로 직접 고칠 수 있습니다.
@@ -839,7 +839,119 @@
       'same=세임, follow=팔로우, show=쇼우, also=올소, around=어라운드, form=폼, set=셋, end=엔드, ' +
       'another=어나더, well=웰, large=라지, even=이븐, such=서치, turn=턴, men=멘, land=랜드, ' +
       'us=어스, move=무브, try=트라이, change=체인지, air=에어, away=어웨이, animal=애니멀, ' +
-      'point=포인트, page=페이지, still=스틸, america=아메리카, spell=스펠';
+      'point=포인트, page=페이지, still=스틸, america=아메리카, spell=스펠, ' +
+      // 오늘의 생활 문장 (starter 10)
+      'sleep=슬립, sleepy=슬리피, eat=이트, wake=웨이크, drink=드링크, today=투데이,' +
+      // 만능 패턴 60문장
+      'iced=아이스트, americano=아메리카노, cup=컵, slower=슬로워, larger=라저, size=사이즈, wifi=와이파이, password=패스워드,' +
+      'altogether=올투게더, delivery=딜리버리, fee=피, roundtrip=라운드트립, nearest=니어리스트, subway=서브웨이,' +
+      'restroom=레스트룸, pickup=픽업, counter=카운터, looking=루킹, convenience=컨비니언스, store=스토어, exit=엑시트,' +
+      'light=라이트, order=오더, pay=페이, card=카드, charge=차지, phone=폰, rest=레스트, leave=리브, early=얼리,' +
+      'grab=그랩, shower=샤워, meeting=미팅, break=브레이크, split=스플릿, bill=빌, taxi=택시, instead=인스테드, catch=캐치,' +
+      'weekend=위켄드, schedule=스케줄, second=세컨드, text=텍스트, okay=오케이, sit=싯, later=레이터, feel=필, eating=이팅,' +
+      'spicy=스파이시, staying=스테잉, watching=와칭, movie=무비, thinking=씽킹, buying=바잉, learning=러닝, thank=땡크,' +
+      'waiting=웨이팅, inviting=인바이팅, late=레이트, reply=리플라이, bothering=보더링, looks=룩스, delayed=딜레이드,' +
+      'keys=키즈, sounds=사운즈, plan=플랜, fun=펀, count=카운트, taking=테이킹, having=해빙,' +
+      // 일상 회화 100문장
+      'overslept=오버슬렙트, check=첵, table=테이블, thanks=땡크스, wash=워시, chilly=칠리, umbrella=엄브렐라, fine=파인,' +
+      'dust=더스트, wear=웨어, bite=바이트, heading=헤딩, packed=팩트, excuse=익스큐즈, getting=게팅, missed=미스트,' +
+      'traffic=트래픽, terrible=테러블, drop=드랍, less=레스, ice=아이스, loyalty=로열티, holder=홀더, seat=시트,' +
+      'taken=테이큰, starving=스타빙, wait=웨이트, menu=메뉴, recommend=레커멘드, side=사이드, dishes=디시즈, full=풀,' +
+      'heat=히트, receipt=리시트, lately=레이틀리, free=프리, favor=페이버, problem=프라블럼, makes=메익스, sense=센스,' +
+      'worry=워리, welcome=웰컴, anytime=애니타임, almost=올모스트, done=던, finally=파이널리, exhausted=이그조스티드,' +
+      'mart=마트, chicken=치킨, happened=해픈드, alarm=얼람, stay=스테이, bed=베드, sweet=스위트, dreams=드림즈,' +
+      'tonight=투나이트, hi=하이, nice=나이스, soon=순, last=라스트, minutes=미닛츠, cab=캡, bag=백, netflix=넷플릭스,' +
+      'watch=왓치, bus=버스, food=푸드, lunch=런치,' +
+      // 축약형·구어
+      'whats=왓츠, lets=레츠, thats=댓츠, theres=데어즈, heres=히어즈, hes=히즈, shes=쉬즈, youre=유어, theyre=데어,' +
+      'id=아이드, ill=아일, ive=아이브, wont=원트, didnt=디든트, doesnt=더즌트, isnt=이즌트, arent=아른트, wasnt=워즌트,' +
+      'werent=워런트, havent=해븐트, hasnt=해즌트, hadnt=해든트, couldnt=쿠든트, wouldnt=우든트, shouldnt=슈든트,' +
+      'mustnt=머슨트, aint=에인트, gonna=거나, wanna=워너, gotta=가러, kinda=카인다, outta=아웃타, dunno=더노우, cmon=컴온,' +
+      'hows=하우즈,' +
+      // 대명사·한정사
+      'anybody=애니바디, nobody=노바디, somebody=썸바디, myself=마이셀프, yourself=유어셀프, himself=힘셀프, herself=허셀프,' +
+      'ourselves=아워셀브즈, themselves=뎀셀브즈, both=보쓰, either=이더, neither=니더, none=넌, whose=후즈,' +
+      'whatever=왓에버, whenever=웬에버, wherever=웨어에버, whoever=후에버,' +
+      // 사람·가족
+      'baby=베이비, brother=브라더, sister=시스터, mom=맘, dad=대드, parents=페어런츠, parent=페어런트, husband=허즈번드,' +
+      'wife=와이프, son=선, cousin=커즌, uncle=엉클, aunt=앤트, grandmother=그랜드마더, grandfather=그랜드파더,' +
+      'grandma=그랜마, grandpa=그랜드파, nephew=네퓨, niece=니스, boyfriend=보이프렌드, girlfriend=걸프렌드, kid=키드,' +
+      'adult=어덜트, boss=보스, coworker=코워커, customer=커스터머, guest=게스트, stranger=스트레인저, person=퍼슨,' +
+      'human=휴먼,' +
+      // 신체·건강
+      'body=바디, arm=암, leg=레그, foot=풋, finger=핑거, neck=넥, nose=노즈, mouth=마우스, ear=이어, tooth=투스,' +
+      'teeth=티스, lip=립, shoulder=숄더, stomach=스터먹, skin=스킨, bone=본, blood=블러드, brain=브레인, muscle=머슬,' +
+      'health=헬스, healthy=헬시, sick=식, illness=일니스, fever=피버, headache=헤데익, nurse=너스, dentist=덴티스트,' +
+      'pharmacy=파머시, pain=페인, hurt=허트, hungry=헝그리, thirsty=써스티, dizzy=디지, better=베터, worse=워스,' +
+      // 집·생활
+      'bedroom=베드룸, bathroom=배스룸, living=리빙, sofa=소파, chair=체어, desk=데스크, wall=월, ceiling=실링, lamp=램프,' +
+      'blanket=블랭킷, pillow=필로우, towel=타월, mirror=미러, sink=싱크, fridge=프리지, refrigerator=리프리저레이터,' +
+      'oven=오븐, stove=스토브, microwave=마이크로웨이브, laundry=런드리, trash=트래시, garbage=가비지, closet=클로젯, lock=락,' +
+      'soap=소프, shampoo=샴푸, brush=브러시, toothbrush=투스브러시, apartment=아파트먼트, elevator=엘리베이터, stairs=스테어즈,' +
+      'garage=개러지, roof=루프, yard=야드, neighborhood=네이버후드,' +
+      // 음식·식당
+      'rice=라이스, noodle=누들, noodles=누들스, soup=수프, meat=미트, beef=비프, pork=포크, fish=피시, egg=에그,' +
+      'cheese=치즈, butter=버터, cake=케이크, candy=캔디, cream=크림, salt=솔트, pepper=페퍼, sauce=소스, onion=어니언,' +
+      'garlic=갈릭, apple=애플, grape=그레이프, strawberry=스트로베리, watermelon=워터멜론, fruit=프루트, hamburger=햄버거,' +
+      'steak=스테이크, kimchi=김치, ramen=라면, beer=비어, wine=와인, juice=주스, soda=소다, snack=스낵, dessert=디저트,' +
+      'waiter=웨이터, waitress=웨이트리스, tip=팁, salty=솔티, sour=사워, bitter=비터, taste=테이스트,' +
+      // 쇼핑·돈
+      'price=프라이스, cheap=칩, cost=코스트, cash=캐시, coin=코인, dollar=달러, credit=크레딧, discount=디스카운트,' +
+      'sale=세일, buy=바이, sell=셀, shop=샵, shopping=쇼핑, market=마켓, box=박스, bottle=바틀, refund=리펀드,' +
+      'color=컬러,' +
+      // 교통·여행
+      'car=카, train=트레인, bike=바이크, bicycle=바이시클, plane=플레인, airplane=에어플레인, flight=플라이트, highway=하이웨이,' +
+      'bridge=브리지, corner=코너, entrance=엔트런스, driver=드라이버, passenger=패시저, map=맵, trip=트립, travel=트래블,' +
+      'hotel=호텔, reservation=레저베이션, passport=패스포트, luggage=러기지, suitcase=수트케이스, guide=가이드, tour=투어,' +
+      'museum=뮤지엄, park=파크, beach=비치, mountain=마운틴, forest=포레스트,' +
+      // 직장·학교·기기
+      'job=잡, office=오피스, company=컴퍼니, project=프로젝트, email=이메일, mail=메일, message=메시지, internet=인터넷,' +
+      'website=웹사이트, file=파일, screen=스크린, keyboard=키보드, mouse=마우스, printer=프린터, battery=배터리,' +
+      'charger=차저, cable=케이블, button=버튼, video=비디오, photo=포토, music=뮤직, game=게임, news=뉴스,' +
+      'newspaper=뉴스페이퍼, magazine=매거진, pen=펜, pencil=펜슬, notebook=노트북, note=노트, test=테스트, exam=이그잼,' +
+      'class=클래스, lesson=레슨, university=유니버시티, college=칼리지, teach=티치, explain=익스플레인, forget=포겟,' +
+      'mistake=미스테이크, idea=아이디어, goal=골, team=팀, member=멤버, report=리포트, salary=샐러리,' +
+      // 시간·날씨·요일
+      'noon=눈, midnight=미드나이트, month=먼스, minute=미닛, date=데이트, season=시즌, fall=폴, sunny=서니,' +
+      'cloudy=클라우디, rainy=레이니, windy=윈디, hot=핫, cool=쿨, humid=휴미드, dry=드라이, wet=웻, storm=스톰,' +
+      'thunder=썬더, lightning=라이트닝, degree=디그리, forecast=포캐스트, monday=먼데이, tuesday=튜즈데이, thursday=써즈데이,' +
+      'friday=프라이데이, saturday=새터데이, sunday=선데이, january=재뉴어리, march=마치, april=에이프릴, june=준, july=줄라이,' +
+      'august=어거스트, september=셉템버, october=옥토버, november=노벰버, december=디셈버,' +
+      // 감정·성격
+      'afraid=어프레이드, scared=스케어드, nervous=너버스, worried=워리드, excited=익사이티드, exciting=익사이팅, bored=보어드,' +
+      'boring=보링, lonely=론리, proud=프라우드, shy=샤이, confident=컨피던트, jealous=젤러스, upset=업셋, crazy=크레이지,' +
+      'funny=퍼니, serious=시리어스, rude=루드, friendly=프렌들리, smart=스마트, clever=클레버, silly=실리, lazy=레이지,' +
+      'brave=브레이브, strong=스트롱, weak=윅, lucky=러키,' +
+      // 동사
+      'add=애드, agree=어그리, allow=얼라우, appear=어피어, believe=빌리브, borrow=보로우, bring=브링, burn=번, cancel=캔슬,' +
+      'carry=캐리, cause=코즈, choose=추즈, clean=클린, complain=컴플레인, cook=쿡, copy=카피, cover=커버, cut=컷,' +
+      'decide=디사이드, deliver=딜리버, describe=디스크라이브, die=다이, drive=드라이브, enjoy=인조이, enter=엔터, fill=필,' +
+      'finish=피니시, fit=핏, fix=픽스, fly=플라이, forgive=포기브, grow=그로우, guess=게스, happen=해픈, hate=헤이트,' +
+      'hear=히어, hide=하이드, hold=홀드, hope=호프, hurry=허리, improve=임프루브, include=인클루드, join=조인, jump=점프,' +
+      'kick=킥, kill=킬, lend=렌드, let=렛, lie=라이, lose=루즈, marry=매리, meet=밋, offer=오퍼, pass=패스, pick=픽,' +
+      'prefer=프리퍼, prepare=프리페어, press=프레스, pull=풀, push=푸시, reach=리치, receive=리시브, remind=리마인드,' +
+      'repair=리페어, return=리턴, ride=라이드, rise=라이즈, save=세이브, search=서치, send=센드, serve=서브, shake=쉐이크,' +
+      'share=셰어, shut=셧, sing=싱, smoke=스모크, spend=스펜드, steal=스틸, suggest=석제스트, swim=스윔, throw=쓰로우,' +
+      'touch=터치, visit=비짓, win=윈, wish=위시,' +
+      // 형용사·부사·수
+      'asleep=어슬립, awake=어웨이크, best=베스트, worst=워스트, clear=클리어, common=카먼, correct=커렉트, crowded=크라우디드,' +
+      'cute=큐트, dangerous=데인저러스, dark=다크, dead=데드, deep=딥, dirty=더티, easy=이지, empty=엠프티,' +
+      'excellent=엑설런트, fair=페어, famous=페이머스, far=파, fast=패스트, fat=팻, fresh=프레시, hard=하드, heavy=헤비,' +
+      'helpful=헬프풀, huge=휴지, loud=라우드, lovely=러블리, modern=모던, narrow=내로우, natural=내추럴, near=니어,' +
+      'neat=니트, necessary=네서세리, next=넥스트, noisy=노이지, normal=노멀, patient=페이션트, perfect=퍼펙트,' +
+      'popular=파퓰러, possible=파서블, quick=퀵, real=리얼, recent=리슨트, rich=리치, safe=세이프, scary=스케어리,' +
+      'silent=사일런트, similar=시밀러, simple=심플, slow=슬로우, soft=소프트, strange=스트레인지, stupid=스투피드, thick=씩,' +
+      'tight=타이트, tiny=타이니, top=탑, ugly=어글리, useful=유스풀, weird=위어드, wild=와일드, alone=얼론, already=올레디,' +
+      'although=올도우, anyway=애니웨이, actually=액추얼리, between=비트윈, behind=비하인드, beside=비사이드, below=빌로우,' +
+      'above=어보브, inside=인사이드, during=듀링, since=신스, until=언틸, unless=언레스, however=하우에버,' +
+      'therefore=데어포어, probably=프라버블리, definitely=데피닛리, especially=이스페셜리, exactly=이그잭틀리, forward=포워드,' +
+      'once=원스, twice=트와이스, percent=퍼센트, zero=제로, eleven=일레븐, twelve=트웰브, thirteen=써틴, fourteen=포틴,' +
+      'fifteen=피프틴, sixteen=식스틴, seventeen=세븐틴, eighteen=에이틴, nineteen=나인틴, twenty=트웬티, thirty=써티,' +
+      'forty=포티, fifty=피프티, sixty=식스티, seventy=세븐티, eighty=에이티, ninety=나인티, hundred=헌드레드,' +
+      'thousand=싸우전드, million=밀리언, third=써드, fourth=포스, fifth=피프스, quarter=쿼터, maybe=메이비,' +
+      // 장소·생활 명사
+      'bank=뱅크, church=처치, cinema=시네마, theater=씨어터, cafe=카페, bar=바, gym=짐, pool=풀, farm=팜,' +
+      'factory=팩토리, building=빌딩, gate=게이트, path=패스, police=폴리스, zoo=주, bakery=베이커리,';
 
     raw.split(',').forEach(function (pair) {
       var i = pair.indexOf('=');

@@ -1,5 +1,5 @@
 /* EchoRead 서비스 워커: 오프라인 실행 + 홈 화면 설치 지원 */
-var CACHE = 'echoread-v3';
+var CACHE = 'echoread-v4';
 var ASSETS = [
   './',
   './index.html',

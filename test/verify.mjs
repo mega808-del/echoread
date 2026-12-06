@@ -173,11 +173,12 @@ const p4 = T.buildPron('Hello, good day.', DICT);
 ok('C6 쉼표는 / 로 표시', !!p4 && p4.text.indexOf(' / ') >= 0, p4 && p4.text);
 
 const p5 = T.buildPron('zzzqqq good', DICT);
-ok('C7 사전에 없는 단어는 근사 표기 안내', !!p5 && p5.note.indexOf('근사') >= 0, p5 && p5.note);
+ok('C7 사전에 없는 단어도 조용히 규칙으로 표기 (근사 안내 없음)',
+  !!p5 && p5.text.length > 0 && p5.note.indexOf('근사') < 0, p5 && p5.text + ' / ' + p5.note);
 
 const p5b = T.buildPron('time of zzzqqq', DICT);
-ok('C8 근사 표기와 연음 안내가 함께 나온다 (else if 버그)',
-  !!p5b && p5b.note.indexOf('근사') >= 0 && p5b.note.indexOf('\u203F') >= 0, p5b && p5b.note);
+ok('C8 사전에 없는 단어가 있어도 연음 안내는 그대로 나온다',
+  !!p5b && p5b.note.indexOf('\u203F') >= 0 && p5b.note.indexOf('근사') < 0, p5b && p5b.note);
 
 ok('C9 글자가 없으면 null', T.buildPron('... !!!', DICT) === null);
 
