@@ -645,7 +645,7 @@
     발음 가이드는 내장 사전(샘플·기초 어휘)과 영문 철자 규칙으로 만들어집니다. 사전에 없는 단어는 규칙 기반 근사 표기라 실제 발음과 다를 수 있습니다.
     <b>‿</b>는 앞뒤를 이어서, <b>/</b>는 잠깐 쉬어 읽는 곳입니다.
     한글 뜻은 카드의 <b>자동 번역</b>으로 불러오며, 번역한 문장은 이 기기에 저장되어 다음 실행에도 그대로 표시됩니다.
-    자동 번역은 무료 번역 API(MyMemory)를 사용하므로 문장 내용이 해당 서비스로 전송되고, 하루 사용 한도가 있습니다. 어색한 번역은 <b>수정</b>으로 직접 고칠 수 있습니다.
+    자동 번역은 구글 번역을 사용하므로 문장 내용이 구글 번역 서비스로 전송됩니다. 어색한 번역은 <b>수정</b>으로 직접 고칠 수 있습니다.
   </p>
 </main>
 
@@ -866,7 +866,7 @@
      2. 설정 저장
      ============================================================ */
   var KEY_TEXT = 'echoread.text';
-  var KEY_KO = 'echoread.ko';
+  var KEY_KO = 'echoread.ko.v2';        // 번역 캐시 (엔진을 바꾸면 TRANSLATE_VERSION으로 세대 구분)
   var KEY_SET = 'echoread.settings';
 
   var DEFAULTS = function () {
@@ -989,14 +989,56 @@
   }
 
   /* ============================================================
-     4. 한글 뜻 (무료 번역 API + 기기 저장)
+     4. 한글 뜻 (내장 문장 사전 + 구글 번역 + 기기 저장)
      ============================================================ */
-  var TRANSLATE_API = 'https://api.mymemory.translated.net/get';
   var MAX_TRANSLATE_BYTES = 480;
-  var TRANSLATE_TIMEOUT = 8000;
+  var TRANSLATE_TIMEOUT = 7000;
+  // 번역 엔진·캐시 세대. 값을 올리면 예전에 받아 둔 자동 번역은 쓰지 않고 다시 받는다.
+  var TRANSLATE_VERSION = 2;
+  var KEY_KO_LEGACY = 'echoread.ko';          // MyMemory 시절 캐시 — 더 이상 쓰지 않음
   var savedKo = Object.create(null);
   var koLoaded = false;
   var koPending = Object.create(null);
+
+  // 자주 쓰는 생활 문장은 내장 사전에서 바로 (오프라인에서도 자연스럽게)
+  var KNOWN_KO = Object.create(null);
+  [
+    ['Did you sleep well?', '잘 잤어요?'],
+    ['Did you eat breakfast?', '아침 먹었어요?'],
+    ['What time did you wake up?', '몇 시에 일어났어요?'],
+    ["I'm still sleepy.", '아직 졸려요.'],
+    ["What's for breakfast?", '아침 뭐 먹어요?'],
+    ['Did you drink water?', '물 마셨어요?'],
+    ["It's cold today.", '오늘 추워요.'],
+    ["Let's get ready.", '준비해요.'],
+    ["I'm going out now.", '지금 나갈게요.'],
+    ['Have a good day!', '좋은 하루 보내세요!'],
+    ['Good morning.', '좋은 아침이에요.'],
+    ['Good night.', '잘 자요.'],
+    ['How are you?', '어떻게 지내세요?'],
+    ["I'm fine, thank you.", '잘 지내요, 고마워요.'],
+    ['Thank you.', '고마워요.'],
+    ["You're welcome.", '천만에요.'],
+    ['Nice to meet you.', '만나서 반가워요.'],
+    ['Long time no see.', '오랜만이에요.'],
+    ['See you tomorrow.', '내일 봐요.'],
+    ['See you later.', '나중에 봐요.'],
+    ['What did you do today?', '오늘 뭐 했어요?'],
+    ['What are you doing?', '뭐 하고 있어요?'],
+    ['Where are you?', '어디예요?'],
+    ["I'm hungry.", '배고파요.'],
+    ["I'm tired.", '피곤해요.'],
+    ["I'm sorry.", '미안해요.'],
+    ['Excuse me.', '실례합니다.'],
+    ['Wait a moment.', '잠깐만 기다려 주세요.'],
+    ['Be careful.', '조심해요.'],
+    ["Let's go.", '가요.'],
+    ["I don't know.", '모르겠어요.'],
+    ['Can you help me?', '도와줄 수 있어요?'],
+    ["It's raining.", '비가 와요.'],
+    ['I love you.', '사랑해요.'],
+    ['Happy birthday!', '생일 축하해요!']
+  ].forEach(function (pair) { KNOWN_KO[normKey(pair[0])] = pair[1]; });
 
   function loadSavedKo() {
     if (koLoaded) return;
@@ -1006,20 +1048,41 @@
       var obj = raw ? JSON.parse(raw) : null;
       if (obj && typeof obj === 'object') {
         Object.keys(obj).forEach(function (key) {
-          if (typeof obj[key] === 'string' && obj[key]) savedKo[key] = obj[key];
+          var val = obj[key];
+          if (typeof val === 'string' && val) {
+            savedKo[key] = { t: val, src: 'auto', v: 0 };
+          } else if (val && typeof val === 'object' && typeof val.t === 'string' && val.t) {
+            savedKo[key] = {
+              t: val.t,
+              src: val.src === 'manual' ? 'manual' : 'auto',
+              v: Number(val.v) || 0
+            };
+          }
         });
       }
     } catch (err) { /* 저장된 뜻이 없으면 무시 */ }
+
+    // 예전 MyMemory 캐시에는 '오빠 안녕하세요…' 같은 엉뚱한 번역이 섞여 있어 지운다.
+    if (readStore(KEY_KO_LEGACY) !== null) dropStore(KEY_KO_LEGACY);
   }
 
-  function saveKo(key, value) {
-    savedKo[key] = value;
+  function saveKo(key, value, src) {
+    savedKo[key] = {
+      t: value,
+      src: src === 'manual' ? 'manual' : 'auto',
+      v: TRANSLATE_VERSION
+    };
     try { writeStore(KEY_KO, JSON.stringify(savedKo)); } catch (err) { /* noop */ }
   }
 
   function koFor(text) {
     var key = normKey(text);
-    return savedKo[key] || TRANS.get(key) || '';
+    var entry = savedKo[key];
+    if (entry && entry.t) {
+      if (entry.src === 'manual') return entry.t;          // 직접 고친 뜻이 가장 우선
+      if (entry.v === TRANSLATE_VERSION) return entry.t;    // 지금 엔진으로 받은 자동 번역만 사용
+    }
+    return TRANS.get(key) || KNOWN_KO[key] || '';
   }
 
   function byteLength(text) {
@@ -1027,51 +1090,99 @@
     catch (err) { return String(text).length * 3; }
   }
 
-  function requestTranslation(text) {
-    var url = TRANSLATE_API + '?q=' + encodeURIComponent(text) + '&langpair=en%7Cko';
+  function cleanKo(out) {
+    var text = String(out === undefined || out === null ? '' : out)
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&apos;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!text) throw new Error('empty');
+    if (/MYMEMORY|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR|PLEASE SELECT TWO DISTINCT/i.test(text)) {
+      throw new Error('api-error');
+    }
+    // 한글이 없으면 번역이 아니라 오류 페이지를 받은 것이다
+    if (!/[\uAC00-\uD7A3]/.test(text)) throw new Error('not-korean');
+    return text;
+  }
+
+  function readTranslateBody(data) {
+    // clients5: ["잘 잤어요?"]
+    // gtx:      [[["잘 잤어요?","Did you sleep well?",null,null,10]],null,"en",...]
+    var parts = [];
+    if (typeof data === 'string') {
+      parts.push(data);
+    } else if (Array.isArray(data)) {
+      data.forEach(function (row) {
+        if (typeof row === 'string') { parts.push(row); return; }
+        if (!Array.isArray(row)) return;
+        if (typeof row[0] === 'string') { parts.push(row[0]); return; }
+        row.forEach(function (seg) {
+          if (Array.isArray(seg) && typeof seg[0] === 'string') parts.push(seg[0]);
+        });
+      });
+    }
+    return cleanKo(parts.join(' '));
+  }
+
+  function fetchTranslation(url) {
     var controller = (typeof window.AbortController === 'function') ? new AbortController() : null;
     var timer = null;
     var options = { cache: 'no-store' };
-    if (controller) options.signal = controller.signal;
-
     if (controller) {
+      options.signal = controller.signal;
       timer = setTimeout(function () {
         try { controller.abort(); } catch (err) { /* noop */ }
       }, TRANSLATE_TIMEOUT);
     }
-
     function clear() { if (timer) { clearTimeout(timer); timer = null; } }
 
-    return fetch(url, options)
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        clear();
-        var body = (data && data.responseData) || {};
-        var out = typeof body.translatedText === 'string' ? body.translatedText.trim() : '';
-        if (Number(data && data.responseStatus) !== 200 || !out) {
-          throw new Error(String((data && data.responseDetails) || '번역 실패'));
-        }
-        if (/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR/i.test(out)) throw new Error(out);
-        return out
-          .replace(/&quot;/g, '"')
-          .replace(/&#39;/g, "'")
-          .replace(/&lt;/g, '<')
-          .replace(/&gt;/g, '>')
-          .replace(/&amp;/g, '&');
-      }, function (err) {
-        clear();
-        throw err;
-      });
+    return fetch(url, options).then(function (res) {
+      clear();
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }, function (err) {
+      clear();
+      throw err;
+    }).then(function (raw) {
+      var data = null;
+      try { data = JSON.parse(raw); } catch (err) { throw new Error('bad-json'); }
+      return readTranslateBody(data);
+    });
+  }
+
+  // MyMemory의 엉뚱한 번역("오빠 안녕하세요…") 대신 구글 번역을 쓴다.
+  // 두 주소 중 하나만 살아 있으면 되고, 둘 다 막히면 직접 입력을 안내한다.
+  var TRANSLATE_ENDPOINTS = [
+    function (text) {
+      return 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=ko&q=' +
+        encodeURIComponent(text);
+    },
+    function (text) {
+      return 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=' +
+        encodeURIComponent(text);
+    }
+  ];
+
+  function requestTranslation(text) {
+    var i = 0;
+    function attempt() {
+      if (i >= TRANSLATE_ENDPOINTS.length) return Promise.reject(new Error('translate-failed'));
+      var url = TRANSLATE_ENDPOINTS[i++](text);
+      return fetchTranslation(url).then(null, function () { return attempt(); });
+    }
+    return attempt();
   }
 
   function translateSentence(text) {
     var key = normKey(text);
     if (koPending[key]) return koPending[key];
     var task = requestTranslation(text).then(function (ko) {
-      saveKo(key, ko);
+      saveKo(key, ko, 'auto');
       delete koPending[key];
       return ko;
     }, function (err) {
@@ -1134,11 +1245,9 @@
       paintMean(card, text);
     }, function (err) {
       var raw = String((err && err.message) || '');
-      var msg = /abort/i.test(raw)
-        ? '번역 응답이 없습니다(8초 초과). 잠시 뒤 다시 시도해 주세요.'
-        : /MYMEMORY WARNING|LIMIT/i.test(raw)
-          ? '오늘 무료 번역 한도를 넘었습니다. 직접 입력하거나 내일 다시 시도해 주세요.'
-          : '뜻을 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.';
+      var msg = /abort|timeout/i.test(raw)
+        ? '번역 응답이 없습니다(7초 초과). 잠시 뒤 다시 시도해 주세요.'
+        : '뜻을 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 시도하거나 직접 입력해 주세요.';
       paintMean(card, text, msg);
     });
   }
@@ -1167,7 +1276,7 @@
         paintMean(card, text, '뜻을 입력해 주세요.');
         return;
       }
-      saveKo(key, value);
+      saveKo(key, value, 'manual');
       paintMean(card, text);
     }));
     actions.appendChild(meanButton('취소', function () { paintMean(card, text); }));
@@ -1469,11 +1578,37 @@
     if (lock) { try { lock.release(); } catch (err) { /* noop */ } }
   }
 
+  /* ------------------------------------------------------------
+     모바일(안드로이드 크롬) 음성 엔진 대응
+     - cancel() 직후 곧바로 speak() 하면 새 발화가 버려지거나 'interrupted'로 끝난다
+       → 상태가 빌 때까지 조금 기다렸다 말한다(CANCEL_SETTLE_MS).
+     - 발화 객체를 전역 변수에 붙들어 둔다 → 가비지 컬렉션으로 onend가 사라지는 문제 방지.
+     - onend가 오지 않는 기기를 위해 시작·끝 감시 타이머를 둔다.
+     - pause 상태에서 cancel하면 paused가 계속 true로 남는 버그 → resume으로 풀어 준다.
+     ------------------------------------------------------------ */
+  var activeUtterance = null;      // 지금 말하는 발화 (GC 방지)
+  var CANCEL_SETTLE_MS = 150;      // cancel() → speak() 사이 여유
+  var IDLE_POLL_MS = 60;
+  var IDLE_WAIT_MAX = 20;          // 최대 1.2초까지 기다린다
+  var START_WAIT_MS = 2500;        // onstart가 이 시간 안에 안 오면 다시 시도
+  var KEEPALIVE_MS = 5000;
+
+  function synthBusy() {
+    try { return !!(synth && (synth.speaking || synth.pending)); } catch (err) { return false; }
+  }
+
+  function cancelSpeech() {
+    activeUtterance = null;
+    if (!synth) return;
+    try { synth.cancel(); } catch (err) { /* noop */ }
+    try { if (synth.paused) synth.resume(); } catch (err) { /* noop */ }
+  }
+
   function hardStop() {
     player.token++;
     player.blocked = 0;
     if (player.timer) { clearTimeout(player.timer); player.timer = null; }
-    if (synth) { try { synth.cancel(); } catch (err) { /* noop */ } }
+    cancelSpeech();
     clearHighlight();
     setPlayAllState(false);
     player.mode = null;
@@ -1488,50 +1623,38 @@
   function speakItem(item, done, token) {
     if (!synth) { done(); return; }
 
-    var u = new SpeechSynthesisUtterance(item.text);
-    var voice = findVoiceByName(state.voiceName);
-    if (voice) {
-      u.voice = voice;
-      u.lang = voice.lang || 'en-US';
-    } else {
-      u.lang = 'en-US';
-    }
-    u.rate = state.rate;
-    u.pitch = state.pitch;
-    u.volume = 1;
-
     var settled = false;
     var started = false;
+    var retries = 0;
     var guard = 0;
+    var idleWaits = 0;
     var timer = null;
-    var startedAt = Date.now();
+    var keepalive = null;
+    var startedAt = 0;
+    var utterance = null;
 
-    var words = item.text.split(/\s+/).filter(Boolean).length;
+    var words = String(item.text).split(/\s+/).filter(Boolean).length;
     var estimate = Math.max(3200, Math.round((words / 2.4) * (1000 / Math.max(state.rate, 0.1))) + 2600);
 
-    function arm(ms) {
-      timer = setTimeout(function () {
-        if (settled) return;
-        if (player.paused) { arm(2000); return; }
-        if (synth && (synth.speaking || synth.pending) && guard < 3) {
-          guard++;
-          arm(5000);
-          return;
-        }
-        finish();
-      }, ms);
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    function stopKeepalive() { if (keepalive) { clearInterval(keepalive); keepalive = null; } }
+
+    function settle() {
+      if (settled) return false;
+      settled = true;
+      clearTimer();
+      stopKeepalive();
+      if (utterance && activeUtterance === utterance) activeUtterance = null;
+      return true;
     }
 
     function finish() {
-      if (settled) return;
-      settled = true;
-      if (timer) { clearTimeout(timer); timer = null; }
+      if (!settle()) return;
       if (token !== player.token) return;
 
-      // 짧은 순간에 시작도 못 하고 끝난 경우만 차단으로 본다
-      // (onstart가 오지 않는 기기에서도 정상 재생을 오판하지 않도록 경과 시간도 본다)
-      var elapsed = Date.now() - startedAt;
-      if (!started && elapsed < 600 && !(synth && synth.speaking)) player.blocked++;
+      // 시작도 못 하고 곧바로 끝난 경우만 차단으로 본다
+      var elapsed = startedAt ? Date.now() - startedAt : 0;
+      if (!started && elapsed < 700 && !synthBusy()) player.blocked++;
       else player.blocked = 0;
 
       if (player.blocked >= 3) {
@@ -1542,28 +1665,128 @@
       done();
     }
 
-    u.onstart = function () {
-      started = true;
-      player.blocked = 0;
-    };
-    u.onend = finish;
-    u.onerror = function (evt) {
-      var err = evt && evt.error ? evt.error : '';
-      // 사용자가 멈춘 경우(토큰 교체)에는 아무 것도 하지 않는다
-      if (err === 'interrupted' || err === 'canceled') {
-        if (token !== player.token) {
-          settled = true;
-          if (timer) { clearTimeout(timer); timer = null; }
+    function blockNotice() {
+      settle();
+      hardStop();
+      showNotice('브라우저가 음성 재생을 막았습니다. 화면을 한 번 눌러 준 뒤 다시 시도해 주세요.', 'warn');
+    }
+
+    function startKeepalive() {
+      stopKeepalive();
+      keepalive = setInterval(function () {
+        if (settled || token !== player.token) { stopKeepalive(); return; }
+        if (player.paused) return;
+        try { if (synth.paused) synth.resume(); } catch (err) { /* noop */ }
+      }, KEEPALIVE_MS);
+    }
+
+    function armEnd() {
+      clearTimer();
+      timer = setTimeout(checkEnd, Math.max(2400, estimate));
+    }
+
+    function checkEnd() {
+      timer = null;
+      if (settled || token !== player.token) return;
+      if (player.paused) { timer = setTimeout(checkEnd, 1000); return; }
+      // onend가 오지 않았는데 엔진이 계속 '말하는 중'이면 조금 더 기다렸다가 정리한다
+      if (synthBusy() && guard < 3) {
+        guard++;
+        timer = setTimeout(checkEnd, 2000);
+        return;
+      }
+      if (synthBusy()) { try { synth.cancel(); } catch (err) { /* noop */ } }
+      finish();
+    }
+
+    function armStart() {
+      timer = null;
+      if (settled || token !== player.token) return;
+      if (started) return;
+      if (player.paused) { timer = setTimeout(armStart, 1500); return; }
+      if (retries < 1) { retry(); return; }          // 아무 신호 없이 죽은 발화 → 한 번 다시
+      if (synthBusy()) { timer = setTimeout(armStart, 3000); return; }
+      finish();
+    }
+
+    function retry() {
+      if (settled) return;
+      if (token !== player.token) { settle(); return; }
+      clearTimer();
+      stopKeepalive();
+      if (retries >= 1) { finish(); return; }
+      retries++;
+      if (utterance) {
+        if (activeUtterance === utterance) activeUtterance = null;
+        utterance = null;
+      }
+      // 아직 소리를 내고 있는 발화만 취소한다 (이미 오류로 끝난 발화를 다시 취소하면
+      // 'interrupted'가 한 번 더 올 수 있다)
+      if (synthBusy()) { try { synth.cancel(); } catch (err) { /* noop */ } }
+      timer = setTimeout(function () { timer = null; launch(); }, CANCEL_SETTLE_MS);
+    }
+
+    function launch() {
+      if (settled || token !== player.token) return;
+
+      // 앞 발화(취소된 것 포함)가 아직 살아 있으면 speak()가 묻히므로 상태가 빌 때까지 기다린다
+      if (synthBusy()) {
+        if (idleWaits >= IDLE_WAIT_MAX) {
+          idleWaits = 0;
+          try { synth.cancel(); } catch (err) { /* noop */ }
+          timer = setTimeout(function () { timer = null; launch(); }, CANCEL_SETTLE_MS);
           return;
         }
+        idleWaits++;
+        timer = setTimeout(function () { timer = null; launch(); }, IDLE_POLL_MS);
+        return;
       }
-      finish();
-    };
+      idleWaits = 0;
 
-    arm(estimate);
+      utterance = new SpeechSynthesisUtterance(item.text);
+      var voice = findVoiceByName(state.voiceName);
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || 'en-US';
+      } else {
+        utterance.lang = 'en-US';
+      }
+      utterance.rate = state.rate;
+      utterance.pitch = state.pitch;
+      utterance.volume = 1;
 
-    try { synth.speak(u); }
-    catch (err) { finish(); }
+      activeUtterance = utterance;   // 붙들어 두지 않으면 모바일에서 onend가 오지 않는다
+
+      utterance.onstart = function () {
+        started = true;
+        startedAt = Date.now();
+        player.blocked = 0;
+        guard = 0;
+        armEnd();
+        startKeepalive();
+      };
+      utterance.onend = function () {
+        if (token !== player.token) { settle(); return; }
+        finish();
+      };
+      utterance.onerror = function (evt) {
+        var err = (evt && evt.error) || '';
+        if (token !== player.token) { settle(); return; }     // 사용자가 멈춘 경우
+        if (err === 'not-allowed' || err === 'audio-busy') { blockNotice(); return; }
+        retry();                                              // interrupted / canceled / synthesis-failed
+      };
+
+      clearTimer();
+      timer = setTimeout(armStart, START_WAIT_MS);
+
+      try {
+        synth.speak(utterance);
+      } catch (err) {
+        retry();
+      }
+    }
+
+    timer = setTimeout(function () { timer = null; launch(); }, CANCEL_SETTLE_MS);
   }
 
   function nextItem() {
@@ -1660,7 +1883,8 @@
     paintTransport();
 
     var token = player.token;
-    player.timer = setTimeout(function () { stepPlay(token); }, 70);
+    // cancel() 직후 바로 말하면 모바일에서 첫 문장이 사라지므로 조금 기다렸다 시작한다
+    player.timer = setTimeout(function () { stepPlay(token); }, CANCEL_SETTLE_MS);
   }
 
   function finishPlayback(token) {
@@ -1718,7 +1942,8 @@
       stopPlayback();
       return;
     }
-    beginPlay('all', { index: (state.lastIndex >= 0 && state.lastIndex < sentences.length) ? state.lastIndex : 0 });
+    // 전체 듣기는 '지난번' 위치와 상관없이 언제나 첫 문장부터 끝까지 차례로 읽는다
+    beginPlay('all', { index: 0 });
   }
 
   function listenOnce(index) {
@@ -1906,6 +2131,7 @@
     stopPlayback();
     dropStore(KEY_TEXT);
     dropStore(KEY_KO);
+    dropStore(KEY_KO_LEGACY);
     dropStore(KEY_SET);
 
     savedKo = Object.create(null);
@@ -2293,7 +2519,10 @@
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* 등록 실패는 무시 */ });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        // 새 버전이 있으면 바로 확인해 받아 둔다 (다음 실행부터 최신 화면)
+        try { reg.update(); } catch (err) { /* noop */ }
+      }).catch(function () { /* 등록 실패는 무시 */ });
     });
   }
 })();
