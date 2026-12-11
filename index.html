@@ -325,6 +325,40 @@
   .ocr-text{ margin-top:8px; font-size:14px; font-weight:800; color:#20407F; }
   .ocr-text.is-error{ color:var(--warn-ink); }
 
+  /* ================= 한 번에 시작 (사진 · 직접 입력) ================= */
+  .quick{ padding:12px; display:flex; flex-direction:column; gap:9px; }
+  .quick-main{
+    width:100%; justify-content:flex-start; gap:12px; padding:15px 16px;
+    border-radius:17px; text-align:left;
+  }
+  .quick-ico{ font-size:26px; line-height:1; flex:0 0 auto; }
+  .quick-txt{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .quick-txt b{ font-size:17.5px; font-weight:800; letter-spacing:-.02em; }
+  .quick-txt small{ font-size:12.8px; font-weight:700; opacity:.92; line-height:1.35; word-break:keep-all; }
+  .quick-row{ display:grid; grid-template-columns:1fr; gap:8px; }
+  .quick-row .btn3d{ padding:13px 14px; font-size:15px; word-break:keep-all; }
+  @media (min-width:480px){
+    .quick-row{ grid-template-columns:1fr 1fr; }
+    .quick-row .btn3d{ padding:13px 8px; font-size:14.5px; }
+  }
+  .quick .ocr-status{ margin-top:2px; }
+  .quick .ocr-note{ margin-top:0; padding:0 3px; }
+
+  /* ================= 앱 정보 · 개인정보 안내 ================= */
+  .foot{ margin:2px 4px 0; display:flex; flex-direction:column; gap:10px; }
+  .foot-links{ display:flex; flex-wrap:wrap; gap:9px 10px; padding-top:12px; border-top:1px solid #DFE6F4; }
+  .foot-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13.5px; font-weight:800; color:#1F3A8F; text-decoration:none;
+    background:#fff; border:1px solid #D9E2F4; border-radius:11px; padding:9px 12px;
+    box-shadow:0 2px 0 #DDE5F5;
+  }
+  .foot-link:active{ transform:translateY(2px); box-shadow:none; }
+  .foot-copy{ margin:0; font-size:12.5px; font-weight:700; color:#6C7BA0; line-height:1.5; }
+  .appinfo-line{ margin:6px 0 0; font-size:14px; font-weight:700; color:#41506F; line-height:1.5; }
+  .appinfo-line a{ color:#1B31A8; font-weight:800; }
+  .appinfo-line:first-of-type{ margin-top:8px; }
+
   /* ================= 문장 카드 ================= */
   .list-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 4px 0; }
   .list-head h2{ margin:0; font-size:15.5px; font-weight:800; color:#25324F; letter-spacing:-.01em; }
@@ -581,6 +615,13 @@
       <button id="meanToggle" class="toggle" type="button" aria-pressed="true">뜻 표시 ON</button>
     </div>
 
+    <div class="set-block appinfo">
+      <div class="set-label"><span>앱 정보</span><b>v1.0.0</b></div>
+      <p class="appinfo-line">만든 곳: 코지픽 (CozyPick)</p>
+      <p class="appinfo-line">문의: <a href="mailto:mega70707@gmail.com">mega70707@gmail.com</a></p>
+      <p class="appinfo-line"><a href="https://mega808-del.github.io/cozypick-privacy/" target="_blank" rel="noopener">개인정보처리방법 보기</a></p>
+    </div>
+
     <button id="resetBtn" class="btn3d btn3d-danger reset-btn" type="button">
       <span aria-hidden="true">↺</span> 초기화 (저장 내용 지우기)
     </button>
@@ -592,10 +633,35 @@
   </div>
   <div id="notice" class="banner banner-soft" role="status" hidden></div>
 
-  <!-- ================= 텍스트 / 사진 입력 ================= -->
-  <details class="card paste" id="pastePanel" open>
+  <!-- ================= 한 번에 시작 (사진 · 직접 입력) ================= -->
+  <section class="quick card" aria-label="지문 넣기">
+    <button id="ocrCameraBtn" class="btn3d btn3d-primary quick-main" type="button">
+      <span class="quick-ico" aria-hidden="true">📷</span>
+      <span class="quick-txt">
+        <b>사진 찍어 바로 읽기</b>
+        <small>영어 글자를 찍으면 문장 카드가 바로 만들어집니다</small>
+      </span>
+    </button>
+    <div class="quick-row">
+      <button id="ocrPhotoBtn" class="btn3d btn3d-ghost" type="button"><span aria-hidden="true">🖼️</span> 사진 불러오기</button>
+      <button id="manualToggle" class="btn3d btn3d-ghost" type="button" aria-expanded="false" aria-controls="pastePanel"><span aria-hidden="true">✍️</span> 직접 입력 / 붙여넣기</button>
+    </div>
+
+    <div class="ocr-status" id="ocrStatus" hidden>
+      <div class="ocr-bar"><i id="ocrBar"></i></div>
+      <div class="ocr-text" id="ocrText">사진을 준비하는 중…</div>
+    </div>
+
+    <p class="ocr-note" id="ocrNote">사진 인식은 처음 한 번만 인터넷으로 엔진을 받아 옵니다(약 2~5초). 영어만 인식하며, 읽어 낸 글은 곧바로 문장 카드가 됩니다.</p>
+
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+    <input type="file" id="photoInput" accept="image/*" hidden>
+  </section>
+
+  <!-- ================= 직접 입력 / 붙여넣기 ================= -->
+  <details class="card paste" id="pastePanel">
     <summary>
-      <span>지문 넣기</span>
+      <span>직접 입력 · 붙여넣은 글 고치기</span>
       <span class="paste-count" id="pasteCount">0문장</span>
     </summary>
     <div class="paste-body">
@@ -604,20 +670,8 @@
 
       <div class="paste-actions">
         <button id="applyBtn" class="btn3d btn3d-primary wide" type="button">문장 나누기 · 적용</button>
-        <button id="ocrCameraBtn" class="btn3d btn3d-ghost ocr-btn" type="button"><span aria-hidden="true">📷</span> 카메라로 영어 입력</button>
-        <button id="ocrPhotoBtn" class="btn3d btn3d-ghost ocr-btn" type="button"><span aria-hidden="true">🖼️</span> 사진에서 영어 추출</button>
         <button id="sampleBtn" class="btn3d btn3d-ghost wide" type="button">샘플 불러오기</button>
       </div>
-
-      <p class="ocr-note">사진 인식은 처음 한 번만 인터넷으로 엔진을 받아 옵니다(약 2~5초). 영어만 인식하며, 읽어 낸 글은 위 칸에 들어가니 확인하고 고친 뒤 <b>문장 나누기 · 적용</b>을 눌러 주세요.</p>
-
-      <div class="ocr-status" id="ocrStatus" hidden>
-        <div class="ocr-bar"><i id="ocrBar"></i></div>
-        <div class="ocr-text" id="ocrText">사진을 준비하는 중…</div>
-      </div>
-
-      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
-      <input type="file" id="photoInput" accept="image/*" hidden>
     </div>
   </details>
 
@@ -633,11 +687,11 @@
   <section id="sentenceList" class="sentence-list"></section>
 
   <div id="empty" class="empty" hidden>
-    아직 문장 카드가 없습니다.<br>영어 지문을 붙여넣거나 사진으로 찍어 넣어 보세요.
+    아직 문장 카드가 없습니다.<br>영어 글자를 사진으로 찍거나 지문을 붙여넣어 보세요.
     <div class="empty-tip">문장을 누르면 바로 들립니다. ↻는 반복, <b>전체 듣기</b>는 간격을 두고 이어서 읽습니다.</div>
     <div class="empty-actions">
+      <button id="emptyPhoto" class="btn3d btn3d-primary" type="button"><span aria-hidden="true">📷</span> 사진 찍어 바로 읽기</button>
       <button id="emptySample" class="btn3d btn3d-ghost" type="button">샘플 불러오기</button>
-      <button id="emptyPhoto" class="btn3d btn3d-ghost" type="button"><span aria-hidden="true">📷</span> 사진으로 입력</button>
     </div>
   </div>
 
@@ -647,6 +701,14 @@
     한글 뜻은 카드의 <b>자동 번역</b>으로 불러오며, 번역한 문장은 이 기기에 저장되어 다음 실행에도 그대로 표시됩니다.
     자동 번역은 구글 번역을 사용하므로 문장 내용이 구글 번역 서비스로 전송됩니다. 어색한 번역은 <b>수정</b>으로 직접 고칠 수 있습니다.
   </p>
+
+  <footer class="foot">
+    <div class="foot-links">
+      <a class="foot-link" href="https://mega808-del.github.io/cozypick-privacy/" target="_blank" rel="noopener">🔒 개인정보처리방침</a>
+      <a class="foot-link" href="mailto:mega70707@gmail.com">✉️ 문의 mega70707@gmail.com</a>
+    </div>
+    <p class="foot-copy">EchoRead v1.0.0 · 만든 곳 코지픽 (CozyPick)</p>
+  </footer>
 </main>
 
 <!-- ================= 하단 재생 바 ================= -->
@@ -1037,7 +1099,13 @@
 
   var hasTTS = typeof window.speechSynthesis !== 'undefined' &&
                typeof window.SpeechSynthesisUtterance === 'function';
-  var synth = hasTTS ? window.speechSynthesis : null;
+  /* 앱(안드로이드) 안에서 열렸는지 — 있으면 기기 음성·기기 글자 인식을 쓴다 */
+  var NATIVE = !!window.AndroidEcho;
+  var NATIVE_TTS = !!(NATIVE && typeof window.AndroidEcho.speak === 'function');
+  var NATIVE_OCR = !!(NATIVE && typeof window.AndroidEcho.pickImageOcr === 'function');
+
+  hasTTS = NATIVE_TTS || hasTTS;
+  var synth = typeof window.speechSynthesis !== 'undefined' ? window.speechSynthesis : null;
 
   var sentences = [];
 
@@ -1051,6 +1119,8 @@
   var pasteCount = document.getElementById('pasteCount');
   var pasteInput = document.getElementById('pasteInput');
   var pastePanel = document.getElementById('pastePanel');
+  var manualToggleBtn = document.getElementById('manualToggle');
+  var ocrNoteEl = document.getElementById('ocrNote');
   var noticeEl = document.getElementById('notice');
   var ttsBanner = document.getElementById('ttsBanner');
   var docTitleEl = document.getElementById('docTitle');
@@ -1400,7 +1470,7 @@
     var btn = document.getElementById('fetchAll');
     if (!sentences.length) {
       showNotice('먼저 문장을 붙여넣거나 샘플을 불러와 주세요.');
-      if (pastePanel) pastePanel.open = true;
+      setPasteOpen(true);
       return;
     }
     if (btn && btn.disabled) return;
@@ -1563,7 +1633,7 @@
     var parts = splitSentences(raw);
     if (!parts.length) {
       showNotice('문장을 찾지 못했습니다. 영어 지문을 붙여넣고 다시 시도해 주세요.', 'warn');
-      if (pastePanel) pastePanel.open = true;
+      setPasteOpen(true);
       return false;
     }
     stopPlayback();
@@ -1571,8 +1641,16 @@
     if (state.lastIndex > sentences.length - 1) state.lastIndex = -1;
     renderCards();
     hideNotice();
-    if (pastePanel && window.innerWidth < 720) pastePanel.open = false;
+    if (pastePanel && window.innerWidth < 720) setPasteOpen(false);
     return true;
+  }
+
+  function setPasteOpen(open) {
+    if (!pastePanel) return;
+    pastePanel.open = !!open;
+    if (manualToggleBtn) manualToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open) return;
+    try { pasteInput.focus({ preventScroll: false }); } catch (err) { /* noop */ }
   }
 
   /* ============================================================
@@ -1589,8 +1667,92 @@
     activeIndex: -1,
     paused: false,
     blocked: 0,
-    wake: null
+    wake: null,
+    currentItem: null,   // 앱 음성에서 잠시 멈출 때 이어서 말할 문장
+    currentDone: null
   };
+
+  /* ------------------------------------------------------------
+     앱(안드로이드) 네이티브 음성 연결
+     - window.AndroidEcho.speak(text, rate, utteranceId) 로 말하고,
+       window.__onAndroidTtsEvent(utteranceId, 'done' | 'error') 로 끝을 알린다.
+     - 웹 브라우저에서는 AndroidEcho가 없으므로 speechSynthesis 로 그대로 동작한다.
+     ------------------------------------------------------------ */
+  var nativeSeq = 0;
+  var nativePending = Object.create(null);
+
+  function nativeSpeak(text, rate, id) {
+    try {
+      window.AndroidEcho.speak(String(text), Number(rate) || 1, String(id));
+      return true;
+    } catch (err) { return false; }
+  }
+
+  function nativeStopAll() {
+    try {
+      if (window.AndroidEcho && typeof window.AndroidEcho.stopSpeak === 'function') {
+        window.AndroidEcho.stopSpeak();
+      }
+    } catch (err) { /* noop */ }
+    var ids = Object.keys(nativePending);
+    for (var i = 0; i < ids.length; i++) {
+      var p = nativePending[ids[i]];
+      delete nativePending[ids[i]];
+      if (p && p.abandon) p.abandon();
+    }
+    nativePending = Object.create(null);
+  }
+
+  window.__onAndroidTtsEvent = function (id, status) {
+    var key = String(id);
+    var p = nativePending[key];
+    if (!p) return;
+    delete nativePending[key];
+    if (status === 'done') p.finish();
+    else p.fail();
+  };
+
+  function speakNative(item, done, token) {
+    var settled = false;
+    var id = 'e' + (++nativeSeq);
+    var watchdog = null;
+    var words = String(item.text).split(/\s+/).filter(Boolean).length;
+    var estimate = Math.max(3500, Math.round((words / 2.4) * (1000 / Math.max(state.rate, 0.1))) + 3000);
+
+    function settle() {
+      if (settled) return false;
+      settled = true;
+      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      if (nativePending[id]) delete nativePending[id];
+      return true;
+    }
+    function finish() {
+      if (!settle()) return;
+      if (token !== player.token) return;
+      done();
+    }
+    function fail() {
+      if (!settle()) return;
+      if (token !== player.token) return;
+      done();                        // 한 문장이 실패해도 전체 재생은 이어진다
+    }
+
+    nativePending[id] = { finish: finish, fail: fail, abandon: function () { settle(); } };
+
+    // 기기가 끝 신호를 보내지 않을 때를 대비한 안전장치
+    watchdog = setTimeout(function () {
+      watchdog = null;
+      if (settle() && token === player.token) done();
+    }, estimate);
+
+    if (!nativeSpeak(item.text, state.rate, id)) {
+      settle();
+      if (token === player.token) {
+        hardStop();
+        showNotice('기기 음성 엔진을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 'warn');
+      }
+    }
+  }
 
   function findVoiceByName(name) {
     if (!synth || !name) return null;
@@ -1674,6 +1836,7 @@
   }
 
   function requestWakeLock() {
+    if (NATIVE) { try { window.AndroidEcho.setKeepScreenOn(true); } catch (err) { /* noop */ } }
     if (!('wakeLock' in navigator) || navigator.wakeLock.request === undefined) return;
     if (player.wake) return;
     try {
@@ -1685,6 +1848,7 @@
   }
 
   function releaseWakeLock() {
+    if (NATIVE) { try { window.AndroidEcho.setKeepScreenOn(false); } catch (err) { /* noop */ } }
     var lock = player.wake;
     player.wake = null;
     if (lock) { try { lock.release(); } catch (err) { /* noop */ } }
@@ -1720,12 +1884,15 @@
     player.token++;
     player.blocked = 0;
     if (player.timer) { clearTimeout(player.timer); player.timer = null; }
+    if (NATIVE_TTS) nativeStopAll();
     cancelSpeech();
     clearHighlight();
     setPlayAllState(false);
     player.mode = null;
     player.activeIndex = -1;
     player.paused = false;
+    player.currentItem = null;
+    player.currentDone = null;
     releaseWakeLock();
     showPlayerBar(false);
   }
@@ -1733,6 +1900,9 @@
   function stopPlayback() { hardStop(); }
 
   function speakItem(item, done, token) {
+    player.currentItem = item;
+    player.currentDone = done;
+    if (NATIVE_TTS) { speakNative(item, done, token); return; }
     if (!synth) { done(); return; }
 
     var settled = false;
@@ -1975,7 +2145,7 @@
     if (!hasTTS) { showTTSUnavailable(); return; }
     if (!sentences.length) {
       showNotice('먼저 문장을 붙여넣거나 샘플을 불러와 주세요.', 'warn');
-      if (pastePanel) pastePanel.open = true;
+      setPasteOpen(true);
       return;
     }
     opts = opts || {};
@@ -2016,8 +2186,16 @@
     var token = player.token;
     if (player.paused) {
       player.paused = false;
-      if (synth) { try { synth.resume(); } catch (err) { /* noop */ } }
       paintTransport();
+      if (NATIVE_TTS) {
+        // 앱 음성은 잠시 멈추기(pause)가 없어 멈출 때 끊고, 이어들을 때 그 문장을 다시 말한다
+        var item = player.currentItem;
+        var cont = player.currentDone;
+        if (item && cont) speakItem(item, cont, token);
+        else player.timer = setTimeout(function () { stepPlay(token); }, 180);
+        return;
+      }
+      if (synth) { try { synth.resume(); } catch (err) { /* noop */ } }
       if (player.timer) { clearTimeout(player.timer); player.timer = null; }
       // 실제로 말하고 있으면 그 소리를 이어서, 아니면 다음 항목부터
       var busy = false;
@@ -2026,7 +2204,8 @@
     } else {
       player.paused = true;
       if (player.timer) { clearTimeout(player.timer); player.timer = null; }
-      if (synth) { try { synth.pause(); } catch (err) { /* noop */ } }
+      if (NATIVE_TTS) nativeStopAll();
+      else if (synth) { try { synth.pause(); } catch (err) { /* noop */ } }
       paintTransport();
     }
   }
@@ -2169,6 +2348,62 @@
       .join('\n');
   }
 
+  /* 사진에서 읽은 글자를 바로 문장 카드로 만들고 이 기기에 저장한다 */
+  function applyOcrText(raw) {
+    var text = tidyOcrText(raw);
+    if (!text) {
+      ocrUI(true, '사진에서 영어 글자를 찾지 못했습니다. 글자가 크고 또렷하게 나오도록 다시 찍어 주세요.', 100, true);
+      return false;
+    }
+    var before = pasteInput.value.trim();
+    var merged = before ? before + '\n\n' + text : text;
+    pasteInput.value = merged;
+    ocrUI(false);
+    var count = splitSentences(text).length;
+    if (!applyText(merged)) return false;       // 못 나누면 applyText가 안내를 띄운다
+    writeStore(KEY_TEXT, merged);               // 바로 저장 — 앱을 꺼도 남는다
+    if (docTitleEl.value.trim()) {
+      state.docTitle = docTitleEl.value.trim();
+      saveSettings();
+    }
+    var total = splitSentences(merged).length;
+    showNotice(before
+      ? '사진에서 ' + count + '문장을 읽었습니다. 앞의 글과 합쳐 모두 ' + total + '문장입니다. 고칠 글은 [✍️ 직접 입력 / 붙여넣기]에서 고치세요.'
+      : '사진에서 ' + count + '문장을 읽어 바로 카드로 만들었습니다. 고칠 글은 [✍️ 직접 입력 / 붙여넣기]에서 고치세요.', 'ok');
+    return true;
+  }
+
+  /* 앱(안드로이드)에서 사진을 읽은 결과가 돌아오는 곳 */
+  window.__onAndroidOcrResult = function (ok, payload) {
+    ocrBusy = false;
+    if (!ok) {
+      var msg = String(payload || '');
+      if (msg === 'cancel') { ocrUI(false); return; }   // 사용자가 그만두었다
+      ocrUI(true, msg || '사진을 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 100, true);
+      return;
+    }
+    applyOcrText(payload);
+  };
+
+  /* 사진 찍기 / 사진 불러오기 — 앱에서는 기기 인식기, 웹에서는 Tesseract.js */
+  function startOcr(mode) {
+    var camera = mode === 'camera';
+    if (ocrBusy) return;
+    if (NATIVE_OCR) {
+      ocrBusy = true;
+      ocrUI(true, camera ? '카메라를 준비하는 중…' : '사진을 고르는 중…', 24);
+      try {
+        window.AndroidEcho.pickImageOcr(camera ? 'camera' : 'gallery');
+      } catch (err) {
+        ocrBusy = false;
+        ocrUI(true, '사진을 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 100, true);
+      }
+      return;
+    }
+    if (camera) { if (cameraInput) cameraInput.click(); return; }
+    if (photoInput) photoInput.click();
+  }
+
   function runOcr(file) {
     if (!file || ocrBusy) return;
     if (navigator.onLine === false) {
@@ -2199,18 +2434,7 @@
         });
       })
       .then(function (result) {
-        var text = tidyOcrText(result && result.data ? result.data.text : '');
-        if (!text) {
-          ocrUI(true, '사진에서 영어 글자를 찾지 못했습니다. 글자가 크고 또렷하게 나오도록 다시 찍어 주세요.', 100, true);
-          return;
-        }
-        var before = pasteInput.value.trim();
-        pasteInput.value = before ? before + '\n\n' + text : text;
-        pastePanel.open = true;
-        ocrUI(false);
-        var count = splitSentences(text).length;
-        showNotice('사진에서 ' + count + '문장을 읽었습니다. 위 칸에서 확인·수정한 뒤 [문장 나누기 · 적용]을 눌러 주세요.', 'ok');
-        try { pasteInput.focus({ preventScroll: false }); } catch (err) { /* noop */ }
+        applyOcrText(result && result.data ? result.data.text : '');
       })
       .catch(function (err) {
         var msg = (err && err.message === 'network')
@@ -2257,7 +2481,7 @@
     ocrUI(false);
     renderCards();
     paintAll();
-    if (pastePanel) pastePanel.open = true;
+    setPasteOpen(true);
     showNotice('초기화했습니다. 새 지문을 붙여넣거나 사진으로 불러와 보세요.', 'ok');
   }
 
@@ -2314,6 +2538,7 @@
   }
 
   function paintVoiceChip() {
+    if (NATIVE_TTS) { if (chipVoice) chipVoice.textContent = '기기 음성'; return; }
     var select = document.getElementById('voiceSelect');
     var selected = select.options[select.selectedIndex];
     var text = selected ? selected.textContent : '기본 영어';
@@ -2543,17 +2768,22 @@
       document.getElementById('sampleBtn').click();
     });
     document.getElementById('emptyPhoto').addEventListener('click', function () {
-      document.getElementById('ocrPhotoBtn').click();
+      startOcr('camera');
     });
 
-    document.getElementById('ocrCameraBtn').addEventListener('click', function () {
-      if (cameraInput) cameraInput.click();
-    });
-    document.getElementById('ocrPhotoBtn').addEventListener('click', function () {
-      if (photoInput) photoInput.click();
-    });
+    document.getElementById('ocrCameraBtn').addEventListener('click', function () { startOcr('camera'); });
+    document.getElementById('ocrPhotoBtn').addEventListener('click', function () { startOcr('gallery'); });
     if (cameraInput) cameraInput.addEventListener('change', function () { runOcr(cameraInput.files && cameraInput.files[0]); });
     if (photoInput) photoInput.addEventListener('change', function () { runOcr(photoInput.files && photoInput.files[0]); });
+
+    if (manualToggleBtn) {
+      manualToggleBtn.addEventListener('click', function () { setPasteOpen(!pastePanel.open); });
+    }
+    if (pastePanel) {
+      pastePanel.addEventListener('toggle', function () {
+        if (manualToggleBtn) manualToggleBtn.setAttribute('aria-expanded', pastePanel.open ? 'true' : 'false');
+      });
+    }
 
     document.getElementById('fetchAll').addEventListener('click', fetchAllMean);
   }
@@ -2587,6 +2817,14 @@
 
   function bindVoice() {
     var select = document.getElementById('voiceSelect');
+    if (NATIVE_TTS) {
+      // 앱은 폰에 설정된 영어 음성을 그대로 쓴다 (목록은 폰 설정에서 바꾼다)
+      select.textContent = '';
+      select.add(new Option('기기 음성 (영어)', ''));
+      select.disabled = true;
+      if (chipVoice) chipVoice.textContent = '기기 음성';
+      return;
+    }
     if (!synth) { select.disabled = true; return; }
 
     refreshVoices();
@@ -2615,6 +2853,12 @@
     paintAll();
     setSettingsOpen(false);
 
+    if (ocrNoteEl) {
+      ocrNoteEl.textContent = NATIVE_OCR
+        ? '이 앱은 기기에 내장된 글자 인식기로 사진을 읽어 인터넷 없이도 됩니다. 영어만 인식하며, 읽어 낸 글은 곧바로 문장 카드가 됩니다.'
+        : '사진 인식은 처음 한 번만 인터넷으로 엔진을 받아 옵니다(약 2~5초). 영어만 인식하며, 읽어 낸 글은 곧바로 문장 카드가 됩니다.';
+    }
+
     var saved = readStore(KEY_TEXT) || '';
     if (saved && applyText(saved)) {
       pasteInput.value = saved;
@@ -2622,7 +2866,6 @@
       pasteInput.value = '';
       sentences = [];
       renderCards();
-      if (pastePanel) pastePanel.open = true;
     }
     hideNotice();
   }
